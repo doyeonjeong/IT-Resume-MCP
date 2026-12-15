@@ -3,15 +3,15 @@ import { IsString, IsIn, IsNotEmpty, IsOptional } from 'class-validator';
 export class GenerateCoverLetterDto {
   @IsString()
   @IsNotEmpty()
-  jdText: string;
+  jdText!: string;
 
   @IsString()
   @IsNotEmpty()
-  position: string;
+  position!: string;
 
   @IsString()
   @IsNotEmpty()
-  companyName: string;
+  companyName!: string;
 
   @IsIn(['ko', 'en'])
   @IsOptional()

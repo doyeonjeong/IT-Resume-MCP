@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { LlmService } from '../src/llm/llm.service';
-import llmConfig from '../src/config/llm.config';
+import llmConfig, { DEFAULT_CLOUD_MODELS } from '../src/config/llm.config';
 import { ConfigType } from '@nestjs/config';
 
 describe('LlmService Fallback (e2e)', () => {
@@ -11,8 +11,13 @@ describe('LlmService Fallback (e2e)', () => {
     anthropicApiKey: undefined,
     openaiApiKey: undefined,
     googleApiKey: undefined,
-    ollamaBaseUrl: 'http://localhost:11434',
-    ollamaModel: 'gemma4:26b',
+    anthropicModel: DEFAULT_CLOUD_MODELS.anthropic,
+    openaiModel: DEFAULT_CLOUD_MODELS.openai,
+    geminiModel: DEFAULT_CLOUD_MODELS.gemini,
+    localLlmProvider: 'ollama',
+    localLlmBaseUrl: undefined,
+    localLlmModel: undefined,
+    localLlmApiKey: undefined,
     llmTimeoutMs: 120000,
   };
 

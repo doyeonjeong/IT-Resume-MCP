@@ -4,7 +4,7 @@ import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from './../src/app.module';
 
-const { version } = require('../package.json');
+import { PACKAGE_VERSION as version } from '../src/utils/package-version';
 
 describe('HTTP API (e2e)', () => {
   let app: INestApplication<App>;

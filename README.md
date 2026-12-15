@@ -154,7 +154,10 @@ placeholder 값(`홍길동`, `프로젝트명`, `username/project`)이 남아있
 | `LLM_PROVIDER` | `gemini` | `claude` / `openai` / `gemini` |
 | `ANTHROPIC_API_KEY` | — | `LLM_PROVIDER=claude`일 때 필수 |
 | `OPENAI_API_KEY` | — | `LLM_PROVIDER=openai`일 때 필수 |
-| `GOOGLE_API_KEY` | — | `LLM_PROVIDER=gemini`일 때 필수 |
+| `GOOGLE_API_KEY` | — | `LLM_PROVIDER=gemini`일 때 필수 (`GEMINI_API_KEY`도 허용) |
+| `ANTHROPIC_MODEL` | `claude-sonnet-5-5` | Claude 모델 override |
+| `OPENAI_MODEL` | `gpt-6.2-sol` | OpenAI 모델 override |
+| `GEMINI_MODEL` | `gemini-4-hydrogen` | Gemini 모델 override (기본값은 무료 티어 있음) |
 | `LOCAL_LLM_PROVIDER` | `ollama` | `ollama` / `openai-compatible` |
 | `LOCAL_LLM_BASE_URL` | provider 기본값 | Ollama: `http://localhost:11434` |
 | `LOCAL_LLM_MODEL` | provider 기본값 | 예: `gemma4:26b` |

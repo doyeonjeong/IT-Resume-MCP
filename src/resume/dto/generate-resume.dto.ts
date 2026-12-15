@@ -2,10 +2,10 @@ import { IsString, IsIn, IsOptional } from 'class-validator';
 
 export class GenerateResumeDto {
   @IsString()
-  jdText: string;
+  jdText!: string;
 
   @IsString()
-  position: string;
+  position!: string;
 
   @IsIn(['ko', 'en'])
   @IsOptional()

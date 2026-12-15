@@ -1,5 +1,5 @@
 import type { ConfigType } from '@nestjs/config';
-import llmConfig from '../config/llm.config';
+import llmConfig, { DEFAULT_CLOUD_MODELS } from '../config/llm.config';
 import { createLocalLlmClient, LOCAL_LLM_PROVIDERS } from './local-llm.factory';
 import { OllamaClient } from './ollama.client';
 import { OpenAICompatibleClient } from './openai-compatible.client';
@@ -11,6 +11,9 @@ const baseConfig: LlmConfig = {
   anthropicApiKey: undefined,
   openaiApiKey: undefined,
   googleApiKey: undefined,
+  anthropicModel: DEFAULT_CLOUD_MODELS.anthropic,
+  openaiModel: DEFAULT_CLOUD_MODELS.openai,
+  geminiModel: DEFAULT_CLOUD_MODELS.gemini,
   localLlmProvider: 'ollama',
   localLlmBaseUrl: undefined,
   localLlmModel: undefined,

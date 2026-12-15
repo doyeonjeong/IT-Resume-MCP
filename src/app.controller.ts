@@ -1,6 +1,5 @@
 import { Controller, Get } from '@nestjs/common';
-
-const { version } = require('../package.json');
+import { PACKAGE_VERSION as version } from './utils/package-version';
 
 @Controller()
 export class AppController {

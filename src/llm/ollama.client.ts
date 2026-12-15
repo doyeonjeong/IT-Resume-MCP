@@ -91,6 +91,7 @@ export class OllamaClient implements LocalLLMClient {
       if (err instanceof DOMException && err.name === 'AbortError') {
         throw new Error(
           `OLLAMA_TIMEOUT: ${this.timeoutMs}ms exceeded. Check model size or LLM_TIMEOUT_MS.`,
+          { cause: err },
         );
       }
       if (
@@ -99,6 +100,7 @@ export class OllamaClient implements LocalLLMClient {
       ) {
         throw new Error(
           `OLLAMA_CONNECTION_FAILED: Ollama server (${this.baseUrl}) is unreachable. Try 'ollama serve'.`,
+          { cause: err },
         );
       }
       throw err;
