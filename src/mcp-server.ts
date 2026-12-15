@@ -56,7 +56,7 @@ import {
   validateToolOutput,
 } from './mcp/mcp-tool.schemas';
 
-const { version } = require('../package.json');
+import { PACKAGE_VERSION as version } from './utils/package-version';
 
 async function bootstrap() {
   // MCP uses stdout as the JSON-RPC channel. Any stray text on stdout breaks
@@ -291,11 +291,11 @@ async function bootstrap() {
         }
 
         case 'update_profile': {
-          const args = parseToolArgs(
+          const args = parseToolArgs<UpdateProfileDto>(
             'update_profile',
             UpdateProfileArgsSchema,
             request.params.arguments,
-          ) as UpdateProfileDto;
+          );
           await profileService.updateProfile(args);
           return {
             content: [

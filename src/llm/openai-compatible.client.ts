@@ -88,16 +88,19 @@ export class OpenAICompatibleClient implements LocalLLMClient {
       if (status === 401 || status === 403) {
         throw new Error(
           'LOCAL_LLM_AUTH_FAILED: API key does not have access to the configured endpoint or model.',
+          { cause: error },
         );
       }
       if (status === 404) {
         throw new Error(
           `LOCAL_LLM_MODEL_UNAVAILABLE: ${this.model} is not available at ${this.baseUrl}.`,
+          { cause: error },
         );
       }
       if (status === 429) {
         throw new Error(
           'LOCAL_LLM_RATE_LIMITED: Endpoint rate limit reached. Retry later or switch model.',
+          { cause: error },
         );
       }
       if (
@@ -107,6 +110,7 @@ export class OpenAICompatibleClient implements LocalLLMClient {
       ) {
         throw new Error(
           `LOCAL_LLM_TIMEOUT: ${this.timeoutMs}ms exceeded. Try a smaller model or raise LLM_TIMEOUT_MS.`,
+          { cause: error },
         );
       }
       if (
@@ -116,10 +120,13 @@ export class OpenAICompatibleClient implements LocalLLMClient {
       ) {
         throw new Error(
           `LOCAL_LLM_CONNECTION_FAILED: Endpoint ${this.baseUrl} is unreachable. Verify the server is running.`,
+          { cause: error },
         );
       }
 
-      throw new Error(`LOCAL_LLM_REQUEST_FAILED: ${message}`);
+      throw new Error(`LOCAL_LLM_REQUEST_FAILED: ${message}`, {
+        cause: error,
+      });
     }
   }
 }

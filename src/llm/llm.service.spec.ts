@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { LlmService } from './llm.service';
-import llmConfig from '../config/llm.config';
+import llmConfig, { DEFAULT_CLOUD_MODELS } from '../config/llm.config';
 import { ConfigType } from '@nestjs/config';
 
 const makeConfig = (
@@ -10,8 +10,13 @@ const makeConfig = (
   anthropicApiKey: undefined,
   openaiApiKey: undefined,
   googleApiKey: undefined,
-  ollamaBaseUrl: 'http://localhost:11434',
-  ollamaModel: 'gemma4:26b',
+  anthropicModel: DEFAULT_CLOUD_MODELS.anthropic,
+  openaiModel: DEFAULT_CLOUD_MODELS.openai,
+  geminiModel: DEFAULT_CLOUD_MODELS.gemini,
+  localLlmProvider: 'ollama',
+  localLlmBaseUrl: undefined,
+  localLlmModel: undefined,
+  localLlmApiKey: undefined,
   llmTimeoutMs: 120000,
   ...overrides,
 });
@@ -119,6 +124,77 @@ describe('LlmService', () => {
       const result = await svc.generateText('sys', 'usr');
       expect(result).toBe('OpenAI OK');
       expect((svc as any).callClaude).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('model selection', () => {
+    it('passes the configured Claude model to the Anthropic API', async () => {
+      const svc = await buildService(
+        makeConfig({
+          anthropicApiKey: 'key',
+          anthropicModel: 'claude-custom-model',
+        }),
+      );
+      const create = jest.fn().mockResolvedValue({
+        content: [
+          { type: 'thinking', thinking: '...' },
+          { type: 'text', text: 'Claude OK' },
+        ],
+      });
+      (svc as any).anthropic = { messages: { create } };
+
+      const result = await (svc as any).callClaude('sys', 'usr', 100);
+
+      expect(result).toBe('Claude OK');
+      expect(create).toHaveBeenCalledWith(
+        expect.objectContaining({ model: 'claude-custom-model' }),
+      );
+    });
+
+    it('passes the configured OpenAI model with max_completion_tokens', async () => {
+      const svc = await buildService(
+        makeConfig({ openaiApiKey: 'key', openaiModel: 'gpt-custom-model' }),
+      );
+      const create = jest.fn().mockResolvedValue({
+        choices: [{ message: { content: 'OpenAI OK' } }],
+      });
+      (svc as any).openai = { chat: { completions: { create } } };
+
+      const result = await (svc as any).callOpenAI('sys', 'usr', 100);
+
+      expect(result).toBe('OpenAI OK');
+      expect(create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          model: 'gpt-custom-model',
+          max_completion_tokens: 100,
+        }),
+      );
+    });
+
+    it('passes the configured Gemini model and system instruction', async () => {
+      const svc = await buildService(
+        makeConfig({ googleApiKey: 'key', geminiModel: 'gemini-custom-model' }),
+      );
+      const generateContent = jest
+        .fn()
+        .mockResolvedValue({ text: 'Gemini OK' });
+      (svc as any).gemini = { models: { generateContent } };
+
+      const result = await (svc as any).callGemini('sys', 'usr', 100);
+
+      expect(result).toBe('Gemini OK');
+      expect(generateContent).toHaveBeenCalledWith(
+        expect.objectContaining({
+          model: 'gemini-custom-model',
+          config: expect.objectContaining({ systemInstruction: 'sys' }),
+        }),
+      );
+    });
+
+    it('defaults to current models (no retired model IDs)', () => {
+      expect(DEFAULT_CLOUD_MODELS.anthropic).toBe('claude-sonnet-5-5');
+      expect(DEFAULT_CLOUD_MODELS.openai).toBe('gpt-6.2-sol');
+      expect(DEFAULT_CLOUD_MODELS.gemini).toBe('gemini-4-hydrogen');
     });
   });
 

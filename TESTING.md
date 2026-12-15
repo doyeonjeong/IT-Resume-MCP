@@ -59,6 +59,9 @@ IDE 연동 전 모든 tool을 한 번씩 굴려보고 진짜 결과가 나오는
 > 💡 cloud LLM tool(`generate_resume`, `generate_cover_letter` 등)을 inspect로 테스트하려면 환경변수에 API 키가 필요합니다. 셸에서 export하고 `npm run inspect`를 실행하세요:
 > ```bash
 > export GOOGLE_API_KEY=your_key
+> # GEMINI_API_KEY도 GOOGLE_API_KEY 대신 허용됩니다.
+> # 모델 override: GEMINI_MODEL(기본 gemini-4-hydrogen, 무료 티어 있음),
+> #   ANTHROPIC_MODEL(기본 claude-sonnet-5-5), OPENAI_MODEL(기본 gpt-6.2-sol)
 > export LLM_PROVIDER=gemini
 > npm run inspect
 > ```

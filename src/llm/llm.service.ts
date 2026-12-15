@@ -23,15 +23,21 @@ export class LlmService {
   private initProviders() {
     if (this.config.anthropicApiKey) {
       this.anthropic = new Anthropic({ apiKey: this.config.anthropicApiKey });
-      this.logger.log('Claude (Anthropic) provider initialized');
+      this.logger.log(
+        `Claude (Anthropic) provider initialized: model=${this.config.anthropicModel}`,
+      );
     }
     if (this.config.openaiApiKey) {
       this.openai = new OpenAI({ apiKey: this.config.openaiApiKey });
-      this.logger.log('OpenAI provider initialized');
+      this.logger.log(
+        `OpenAI provider initialized: model=${this.config.openaiModel}`,
+      );
     }
     if (this.config.googleApiKey) {
       this.gemini = new GoogleGenAI({ apiKey: this.config.googleApiKey });
-      this.logger.log('Gemini provider initialized');
+      this.logger.log(
+        `Gemini provider initialized: model=${this.config.geminiModel}`,
+      );
     }
     if (!this.anthropic && !this.openai && !this.gemini) {
       this.logger.error(
@@ -87,13 +93,14 @@ export class LlmService {
   ): Promise<string> {
     if (!this.anthropic) throw new Error('Anthropic not initialized');
     const response = await this.anthropic.messages.create({
-      model: 'claude-sonnet-4-5',
+      model: this.config.anthropicModel,
       max_tokens: maxTokens,
       system,
       messages: [{ role: 'user', content: user }],
     });
-    const block = response.content[0];
-    if (block.type !== 'text')
+    // Newer Claude models may return thinking blocks before the text block.
+    const block = response.content.find((b) => b.type === 'text');
+    if (!block || block.type !== 'text')
       throw new Error('Unexpected response type from Claude');
     return block.text;
   }
@@ -105,8 +112,9 @@ export class LlmService {
   ): Promise<string> {
     if (!this.openai) throw new Error('OpenAI not initialized');
     const completion = await this.openai.chat.completions.create({
-      model: 'gpt-4o',
-      max_tokens: maxTokens,
+      model: this.config.openaiModel,
+      // Current OpenAI models reject the legacy `max_tokens` parameter.
+      max_completion_tokens: maxTokens,
       messages: [
         { role: 'system', content: system },
         { role: 'user', content: user },
@@ -122,9 +130,9 @@ export class LlmService {
   ): Promise<string> {
     if (!this.gemini) throw new Error('Gemini not initialized');
     const response = await this.gemini.models.generateContent({
-      model: 'gemini-3.1-pro-preview',
-      contents: [{ role: 'user', parts: [{ text: `${system}\n\n${user}` }] }],
-      config: { maxOutputTokens: maxTokens },
+      model: this.config.geminiModel,
+      contents: [{ role: 'user', parts: [{ text: user }] }],
+      config: { systemInstruction: system, maxOutputTokens: maxTokens },
     });
     return response.text ?? '';
   }

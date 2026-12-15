@@ -3,6 +3,31 @@
 All notable changes to this project will be documented here.
 This project follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-15
+
+### Changed
+
+- 클라우드 LLM 기본 모델을 현행 모델로 교체: Gemini `gemini-3.1-pro-preview` → `gemini-4-hydrogen`(무료 티어 있음, 무료 AI Studio 키로 바로 사용 가능), Claude `claude-sonnet-4-5`(2026-11-30 은퇴) → `claude-sonnet-5-5`, OpenAI `gpt-4o`(2027-01-14 종료 예정) → `gpt-6.2-sol`.
+- OpenAI 호출에서 레거시 `max_tokens` 대신 `max_completion_tokens` 사용 (현행 모델이 `max_tokens`를 거부함).
+- Gemini 호출에서 시스템 프롬프트를 본문에 합치는 대신 `systemInstruction`으로 전달.
+- Claude 응답에서 thinking 블록이 앞에 와도 text 블록을 찾아 반환.
+- 의존성 최신화: `@anthropic-ai/sdk` 0.71 → 1.21, `@google/genai` 1.31 → 3.9, `openai` 6.9 → 7.74, `dotenv` 17 → 18, `class-validator` 0.14 → 0.15, ESLint 9 → 10, NestJS 11 최신 패치(11.2.13), TypeScript 5.9, Jest 30.5 등. NestJS 12는 ESM 전용이라 CommonJS 배포·Node >=20 지원과 충돌해 의도적으로 보류.
+- `@nestjs/common`을 devDependencies에서 dependencies로 이동 (src에서 직접 사용).
+
+### Added
+
+- 모델 override 환경변수: `ANTHROPIC_MODEL`, `OPENAI_MODEL`, `GEMINI_MODEL`. 모델이 은퇴해도 코드 수정 없이 교체 가능.
+- `GEMINI_API_KEY`를 `GOOGLE_API_KEY`의 alias로 허용.
+- 모델 선택·환경변수 설정에 대한 단위 테스트 추가 (58 → 66개).
+
+### Fixed
+
+- 변경 없이 `npm run build`를 다시 실행하면 incremental 캐시 때문에 `dist`가 비어 버리던 문제 (`tsconfig.build.json`에서 incremental 비활성화).
+
+### Removed
+
+- 사용하지 않던 의존성 제거: `@supabase/supabase-js`, `postgres`, `marked`, `@types/marked`.
+
 ## [0.1.1] - 2026-04-27
 
 ### Fixed

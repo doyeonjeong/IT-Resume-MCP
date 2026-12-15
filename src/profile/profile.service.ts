@@ -32,13 +32,7 @@ export class ProfileService {
     if (process.env.RESUME_MCP_EXAMPLE_PATH) {
       return path.resolve(process.env.RESUME_MCP_EXAMPLE_PATH);
     }
-    return path.resolve(
-      __dirname,
-      '..',
-      '..',
-      'data',
-      'profile.example.json',
-    );
+    return path.resolve(__dirname, '..', '..', 'data', 'profile.example.json');
   }
 
   private async ensureProfileFileExists(): Promise<void> {

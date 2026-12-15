@@ -3,7 +3,7 @@ import { Type } from 'class-transformer';
 
 class ProjectDto {
   @IsString()
-  title: string;
+  title!: string;
 
   @IsString()
   @IsOptional()
@@ -14,11 +14,11 @@ class ProjectDto {
   role?: string;
 
   @IsString()
-  description: string;
+  description!: string;
 
   @IsArray()
   @IsString({ each: true })
-  techStack: string[];
+  techStack!: string[];
 
   @IsString()
   @IsOptional()

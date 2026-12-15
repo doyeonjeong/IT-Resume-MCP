@@ -56,9 +56,9 @@ describe('ProfileService', () => {
 
   it('bootstraps profile.json from example when missing', async () => {
     const profile = await service.getProfile();
-    const saved = JSON.parse(
-      await fs.readFile(profilePath, 'utf8'),
-    ) as { name: string };
+    const saved = JSON.parse(await fs.readFile(profilePath, 'utf8')) as {
+      name: string;
+    };
 
     expect(profile.name).toBe('홍길동');
     expect(saved.name).toBe('홍길동');
